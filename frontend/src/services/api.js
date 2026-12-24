@@ -1,23 +1,53 @@
-const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
-async function request(path, options = {}) {
-  const response = await fetch(`${BASE_URL}${path}`, {
-    ...options,
-    headers: { "Content-Type": "application/json", ...(options.headers || {}) }
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.message || "Request failed");
-  return data;
-}
-
-export const getComplaints = (filters = {}) => {
-  const params = new URLSearchParams();
-  Object.entries(filters).forEach(([key, value]) => value && params.set(key, value));
-  const query = params.toString();
-  return request(`/complaints${query ? `?${query}` : ""}`);
+// Get all complaints
+export const getComplaints = async () => {
+  const response = await fetch(`${API_URL}/complaints`);
+  if (!response.ok) throw new Error("Failed to fetch complaints");
+  return response.json();
 };
-export const getComplaint = (id) => request(`/complaints/${id}`);
-export const createComplaint = (body) => request("/complaints", { method: "POST", body: JSON.stringify(body) });
-export const updateComplaint = (id, body) => request(`/complaints/${id}`, { method: "PUT", body: JSON.stringify(body) });
-export const deleteComplaint = (id) => request(`/complaints/${id}`, { method: "DELETE" });
-export const getDashboard = () => request("/dashboard");
+
+// Get single complaint
+export const getComplaintById = async (id) => {
+  const response = await fetch(`${API_URL}/complaints/${id}`);
+  if (!response.ok) throw new Error("Complaint not found");
+  return response.json();
+};
+
+// Submit new complaint
+export const createComplaint = async (complaintData) => {
+  const response = await fetch(`${API_URL}/complaints`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(complaintData),
+  });
+  if (!response.ok) throw new Error("Failed to submit complaint");
+  return response.json();
+};
+
+// Update complaint
+export const updateComplaint = async (id, complaintData) => {
+  const response = await fetch(`${API_URL}/complaints/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(complaintData),
+  });
+  if (!response.ok) throw new Error("Failed to update complaint");
+  return response.json();
+};
+
+// Delete complaint
+export const deleteComplaint = async (id) => {
+  const response = await fetch(`${API_URL}/complaints/${id}`, {
+    method: "DELETE",
+  });
+  if (!response.ok) throw new Error("Failed to delete complaint");
+  return response.json();
+};
+
+// Get dashboard statistics
+export const getDashboardStats = async () => {
+  const response = await fetch(`${API_URL}/dashboard`);
+  if (!response.ok) throw new Error("Failed to fetch dashboard statistics");
+  return response.json();
+};
