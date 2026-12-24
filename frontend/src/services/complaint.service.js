@@ -1,3 +1,8 @@
 export {
-  getComplaints, getComplaint, createComplaint, updateComplaint, deleteComplaint
+  getComplaints,
+  getComplaintById,
+  createComplaint,
+  updateComplaint,
+  deleteComplaint,
 } from "./api";
+  

@@ -1,1 +1,1 @@
-export { getDashboard } from "./api";
+export { getDashboardStats } from "./api";
