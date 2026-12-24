@@ -7,14 +7,22 @@ async function connectDB() {
     }
 
     await mongoose.connect(process.env.MONGO_URI, {
-      serverSelectionTimeoutMS: 10000,
+      serverSelectionTimeoutMS: 15000,
     });
 
     console.log("MongoDB connected successfully");
   } catch (error) {
-    console.error("MongoDB error name:", error.name);
-    console.error("MongoDB error code:", error.code);
-    console.error("MongoDB error message:", error.message);
+    console.error("MongoDB error:", error.name);
+    console.error("Message:", error.message);
+
+    if (error.reason?.servers) {
+      for (const [address, server] of error.reason.servers) {
+        console.error("Server:", address);
+        console.error("Server error:", server.error?.message);
+        console.error("Server type:", server.type);
+      }
+    }
+
     throw error;
   }
 }
