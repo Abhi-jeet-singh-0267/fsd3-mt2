@@ -8,18 +8,27 @@ export default function Dashboard({ refreshKey }) {
     inProgress: 0,
     resolved: 0,
   });
+
   const [error, setError] = useState("");
+
   useEffect(() => {
-    getDashboardStats()()
-      .then(setStats)
-      .catch((e) => setError(e.message));
+    getDashboardStats()
+      .then((data) => {
+        setStats(data);
+        setError("");
+      })
+      .catch((e) => {
+        setError(e.message);
+      });
   }, [refreshKey]);
+
   const cards = [
     ["Total Complaints", stats.total],
     ["Pending", stats.pending],
     ["In Progress", stats.inProgress],
     ["Resolved", stats.resolved],
   ];
+
   return (
     <section>
       <div className="section-heading">
@@ -29,7 +38,9 @@ export default function Dashboard({ refreshKey }) {
           <p className="muted">Track campus facility complaints.</p>
         </div>
       </div>
+
       {error && <p className="message">{error}</p>}
+
       <div className="stats">
         {cards.map(([label, value]) => (
           <div className="stat-card" key={label}>
@@ -41,3 +52,4 @@ export default function Dashboard({ refreshKey }) {
     </section>
   );
 }
+  
